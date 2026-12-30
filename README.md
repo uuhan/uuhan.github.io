@@ -103,6 +103,31 @@ Use `$...$` or `$$...$$` for math. Only academic reading pages load the local
 ([MIT](assets/katex/LICENSE), minified JS and CSS with WOFF2 fonts only).
 No CDN, Node.js or TeX installation is needed to build the blog.
 
+### Citing sources
+
+Keep shared, publication-ready UTF-8 BibTeX entries in
+[`studies/references.bib`](studies/references.bib), outside individual bundles.
+Add a unique key and at least a `title`. Use braces or double quotes for text,
+bare numbers for years or editions, and Unicode instead of TeX commands.
+For example, cite the existing book from a chapter, note or article:
+
+```markdown
+紧致性的定义见 @cite(munkres2000, §26)。
+关于正规空间，参见 @cite(munkres2000, §§31–32)。
+```
+
+This renders `[1, §26]` and `[1, §§31–32]` with one entry under **参考文献**
+and a backlink for each occurrence. Use `@cite(munkres2000)` without a locator.
+Numbers follow first use on each page, independently of `@ref` and footnotes.
+Write citations in the body, not in plain-text `:::` titles or `[^note]:`
+definitions. `\@cite(key)` is literal. Unknown keys and malformed entries fail
+the build; save the `.bib` file to refresh a running preview.
+
+The site publishes only cited entries. Keep private library exports, PDFs and
+annotations out of the source repository. The shared `.bib` file is not copied
+to the site, but files in a public bundle or `assets/` are. No separate BibTeX
+command or library service is required.
+
 ## Content and templates
 
 - `site.zig` defines the published URLs, pages, tag cloud, archive, and Atom feed.

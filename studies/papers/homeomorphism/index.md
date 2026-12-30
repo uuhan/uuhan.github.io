@@ -17,7 +17,7 @@ keywords: 紧致性，Hausdorff 空间，闭映射，同胚
 :::
 
 ::: proof
-若 $F$ 在 $X$ 中闭，则 $F$ 紧。连续像 $f(F)$ 也紧，而 Hausdorff 空间中的紧子集是闭集。[^compact]
+若 $F$ 在 $X$ 中闭，则 $F$ 紧。连续像 $f(F)$ 也紧，而 Hausdorff 空间中的紧子集是闭集 @cite(munkres2000, §26)。
 :::
 
 ## 逆映射的连续性
@@ -37,5 +37,3 @@ keywords: 紧致性，Hausdorff 空间，闭映射，同胚
 $$f:[0,1)\to S^1,\qquad t\mapsto e^{2\pi i t}.$$
 
 这是连续双射。但取 $t_n=1-1/n$，则 $f(t_n)\to 1$，而 $t_n$ 并不收敛到 $f^{-1}(1)=0$。逆映射在接缝处不连续。
-
-[^compact]: 关于紧子集与闭集的关系及连续像的紧致性，参见 James R. Munkres, Topology, 2nd ed., Prentice Hall, 2000, §26。

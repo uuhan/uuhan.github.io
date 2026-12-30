@@ -10,7 +10,7 @@ description: Hausdorff 条件只能分开两个点。如何用两次有限子覆
 在 Hausdorff 空间里，任意两个不同的点都有互不相交的开邻域。现在把其中一个点换成一整个紧集 $K$。困难在于：每换一个 $y\in K$，给固定点 $x$ 挑出的邻域也可能要换。
 
 ::: lemma point-compact 点与紧集的分离
-设 $X$ 是 Hausdorff 空间，$K\subseteq X$ 紧，$x\notin K$。则存在不交的开集 $U,V$，使得 $x\in U$ 且 $K\subseteq V$。
+设 $X$ 是 Hausdorff 空间，$K\subseteq X$ 紧，$x\notin K$。则存在不交的开集 $U,V$，使得 $x\in U$ 且 $K\subseteq V$ @cite(munkres2000, §26)。
 :::
 
 ::: proof
@@ -37,7 +37,7 @@ $$
 ## 再把点换成闭集
 
 ::: theorem compact-hausdorff-normal 紧 Hausdorff 空间是正规空间
-若 $A,B$ 是紧 Hausdorff 空间 $X$ 中两个不交的闭集，则它们有互不相交的开邻域。[^normal]
+若 $A,B$ 是紧 Hausdorff 空间 $X$ 中两个不交的闭集，则它们有互不相交的开邻域 @cite(munkres2000, §§31–32)。[^normal]
 :::
 
 ::: proof
@@ -55,4 +55,4 @@ $$
 
 两次论证有同一个诀窍：要照顾许多不同的点，就取并；要同时满足若干限制，就取交。紧致性让后一件事只需做有限次。
 
-[^normal]: 这里正规还要求单点集闭；Hausdorff 条件已经保证这一点。参见 James R. Munkres, Topology, 2nd ed., Prentice Hall, 2000, §§31–32。
+[^normal]: 这里正规还要求单点集闭；Hausdorff 条件已经保证这一点。

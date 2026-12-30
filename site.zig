@@ -72,6 +72,7 @@ fn buildScholar(site: *zite.Site, directory: []const u8) !void {
         .recursive = true,
         .bundles = true,
         .sort = .source,
+        .bibliography = .{ .path = try std.fs.path.join(arena, &.{ directory, "references.bib" }), .heading = "参考文献" },
         .statements = .{ .definition = "定义", .proposition = "命题", .theorem = "定理", .lemma = "引理", .proof = "证明。" },
     });
 
@@ -166,9 +167,10 @@ test "study chapters use source order and stable links; drafts never leak into t
     defer tmp.cleanup();
     // Deliberately put the slugs in the opposite order to the chapter folders.
     const files = .{
-        .{ "book/01/index.md", "---\ntitle: First\nseries: Topology\nslug: notes/z\n---\n## Covers\n\n::: lemma finite Cover\n$x < y$\n:::\n" },
+        .{ "book/references.bib", "@book{source, title={Example}} @book{other, title={Draft only}}" },
+        .{ "book/01/index.md", "---\ntitle: First\nseries: Topology\nslug: notes/z\n---\n## Covers\n\n::: lemma finite Cover\n$x < y$ @cite(source, §1)\n:::\n" },
         .{ "book/02/index.md", "---\ntitle: Second\nseries: Topology\nslug: notes/a\n---\nSee @ref(finite)." },
-        .{ "book/03/index.md", "---\ntitle: Unpublished\nseries: Topology\nslug: notes/private\ndraft: true\n---\n[Sketch](sketch.svg)" },
+        .{ "book/03/index.md", "---\ntitle: Unpublished\nseries: Topology\nslug: notes/private\ndraft: true\n---\n[Sketch](sketch.svg) @cite(other)" },
         .{ "book/03/sketch.svg", "<svg/>" },
         .{ "book/notes/index.md", "---\ntitle: Observation\nkind: note\nslug: notes/item\n---\n::: lemma finite\nNote\n:::" },
         .{ "book/papers/index.md", "---\ntitle: Article\nkind: paper\nslug: papers/item\nabstract: A & B\nkeywords: Topology\n---\n::: lemma finite\nArticle\n:::" },
@@ -191,11 +193,17 @@ test "study chapters use source order and stable links; drafts never leak into t
         const first = try site.read(try std.fs.path.join(a, &.{ site.output, "notes/z/index.html" }));
         try testing.expect(std.mem.find(u8, first, "<x-equation>x &lt; y</x-equation>") != null);
         try testing.expect(std.mem.find(u8, first, "rel=\"next\" href=\"../../notes/a/index.html\"") != null);
+        try testing.expect(std.mem.find(u8, first, "[1, §1]</a>") != null);
+        try testing.expect(std.mem.find(u8, first, "<h2>参考文献</h2>") != null);
+        try testing.expect(std.mem.find(u8, first, "<cite>Example</cite>") != null);
+        try testing.expect(std.mem.find(u8, first, "Draft only") == null);
+        try testing.expect(!site.outputs.contains("studies/references.bib"));
         try testing.expectEqual(preview, std.mem.find(u8, first, "Unpublished") != null);
         try testing.expectEqual(preview, site.outputs.contains("notes/private/index.html"));
         try testing.expectEqual(preview, site.outputs.contains("notes/private/sketch.svg"));
         const second = try site.read(try std.fs.path.join(a, &.{ site.output, "notes/a/index.html" }));
         try testing.expect(std.mem.find(u8, second, "href=\"../../notes/z/index.html#finite\">引理 1.1") != null);
+        try testing.expect(std.mem.find(u8, second, "参考文献") == null);
         const index = try site.read(try std.fs.path.join(a, &.{ site.output, "studies/index.html" }));
         try testing.expectEqual(preview, std.mem.find(u8, index, "Unpublished") != null);
         for ([_][]const u8{ "notes/item/index.html", "papers/item/index.html" }) |path| {

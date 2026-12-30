@@ -25,7 +25,7 @@ $$
 ## 有限子覆盖
 
 ::: definition compactness 紧致性
-设 $K\subseteq X$。若 $X$ 中的一族开集 $\{U_i\}_{i\in I}$ 满足 $K\subseteq\bigcup_{i\in I}U_i$，就称它为 $K$ 的一个开覆盖。若从每个开覆盖中都能选出有限个成员仍然覆盖 $K$，就称 $K$ 是**紧的**。[^compact]
+设 $K\subseteq X$。若 $X$ 中的一族开集 $\{U_i\}_{i\in I}$ 满足 $K\subseteq\bigcup_{i\in I}U_i$，就称它为 $K$ 的一个开覆盖。若从每个开覆盖中都能选出有限个成员仍然覆盖 $K$，就称 $K$ 是**紧的** @cite(munkres2000, §26)。[^compact]
 :::
 
 关键词是“每一族”。要说明 $(0,1)$ 不紧，上面那一族就够了；要证明紧致，却不能只画出一组漂亮的有限覆盖。
@@ -58,4 +58,4 @@ $$
 
 要分开紧空间里的两个闭集，我们现在可以在每个闭集上使用有限子覆盖。至于为什么非得是“有限”个，看看 @ref(point-compact) 中取交的那一步。
 
-[^compact]: 这里用环境空间的开集覆盖子集，等价于在子空间拓扑中定义紧致性。参见 James R. Munkres, Topology, 2nd ed., Prentice Hall, 2000, §26。
+[^compact]: 这里用环境空间的开集覆盖子集，等价于在子空间拓扑中定义紧致性。

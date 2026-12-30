@@ -60,6 +60,15 @@ x-equation[type=display] { display: block; overflow-x: auto; }
 .katex-display > .katex { width: max-content; margin: auto; }
 .footnotes { color: var(--muted); margin-top: 2.5rem; font-size: .9rem; }
 .footnotes ol { padding-left: 1.5em; }
+/* Keep a short reference together but allow long locators to wrap. */
+.citation { display: inline-block; max-width: 100%; overflow-wrap: anywhere; font-size: .92em; text-decoration: none; }
+.citation:hover { text-decoration: underline; }
+.bibliography { margin-top: 2rem; border-top: 1px solid var(--rule); font-size: 1rem; line-height: 1.65; }
+.bibliography h2 { margin-top: 1.25rem; font-size: 1.1rem; }
+.bibliography ol { padding-left: 2.2em; margin: 0; }
+.bibliography li { margin-top: .6em; overflow-wrap: anywhere; }
+.bibliography li::marker { content: "[" counter(list-item) "]\2002"; color: var(--muted); }
+.bibliography a { display: inline-block; padding: .15em .25em; font: .9em var(--sans); text-decoration: none; }
 .turn { margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); }
 .turn a[rel=next] { margin-left: auto; }
 @media (max-width: 54rem) {
@@ -74,11 +83,12 @@ x-equation[type=display] { display: block; overflow-x: auto; }
 @media print {
     body { padding: 0; max-width: none; color: black; background: white; font-size: 11pt; line-height: 1.8; }
     .reader { display: block; margin-top: 1.5rem; }
-    aside, .turn, .shelf { display: none; }
+    aside, .turn, .shelf, .bibliography a { display: none; }
+    .bibliography { font-size: 10pt; }
     .masthead { padding: 0 0 .5rem; }
     a { color: inherit; text-decoration: none; }
     :target { outline: none; }
     .masthead, h1, h2, .statement { break-after: avoid; }
-    .statement, img, x-equation[type=display] { break-inside: avoid; }
+    .statement, img, x-equation[type=display], .bibliography li { break-inside: avoid; }
     x-equation[type=display] { overflow: visible; }
 }
