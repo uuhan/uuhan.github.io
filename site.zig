@@ -6,8 +6,7 @@ const author = "MinHui, Xu";
 const email = "xuminhui_jia@126.com";
 
 pub fn main(init: std.process.Init) !void {
-    var site: zite.Site = .{ .arena = init.arena.allocator(), .io = init.io };
-    try build(&site);
+    try zite.run(init, build);
 }
 
 pub fn build(site: *zite.Site) !void {

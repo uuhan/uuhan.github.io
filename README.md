@@ -1,22 +1,36 @@
 # uuhan
 
-This blog is built with Zig 0.16.0 and Zite. Keep the Zite checkout next to
-this repository at `../zite`, as specified in `build.zig.zon`. The first
-build downloads MD4C and compiles it into the generator.
+This blog is built with Zig 0.16.0 and Zite 1.0.0. Keep the Zite checkout
+next to this repository at `../zite`, as specified in `build.zig.zon`. The
+first build downloads MD4C and compiles it into the generator.
 
-## Local build
+## Local preview
 
-Run from the blog root:
+Run `zig build serve` from the blog root and open <http://127.0.0.1:8000/>.
+Changes to posts, templates and assets trigger a rebuild. Refresh the browser
+to see them. Stop with Ctrl+C and restart after editing Zig code.
+
+Preview includes posts marked `draft: true` and writes to `.zite/preview/`,
+not `_site/`. To change the port and exclude drafts:
 
 ```sh
-zig build          # generate the website in _site/
+zig build serve -- --port 9000 --no-drafts
+```
+
+## Build and check
+
+```sh
+zig build          # generate the published site in _site/ without drafts
+zig build watch    # rebuild _site/ on changes without an HTTP server
+zig build check    # check links, assets and anchors in a fresh build
+zig build clean    # remove tracked build and preview outputs
 zig build test     # test the blog's routing rules
 zig build install  # build the standalone generator at zig-out/bin/site
 ```
 
-`zig build` overwrites generated files but does not remove obsolete paths.
-For a clean build, start with an empty `_site/` directory. Generated files
-are not committed.
+Zite tracks generated paths in `.zite/` and removes obsolete outputs after
+a successful build. Keep `.zite/` until after cleaning. Files from before
+this migration are not tracked until Zite writes them.
 
 ## Content and templates
 
