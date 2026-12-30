@@ -23,7 +23,7 @@
   <section>
     <h2>正式文章</h2>
     <ul>$for(papers)$
-      <li><a href="$url$">$title$</a>$if(unpublished)$ <small>草稿</small>$endif$
+      <li><a href="$url$">$title$</a>$if(edition)$ <small>$edition$ · $editionDate$</small>$endif$$if(unpublished)$ <small>草稿</small>$endif$
         $if(abstract)$<p>$abstract$</p>$endif$</li>
     $endfor$</ul>
   </section>

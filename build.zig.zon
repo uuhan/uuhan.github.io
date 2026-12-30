@@ -4,5 +4,5 @@
     .fingerprint = 0x3bd9442d83728a60,
     .minimum_zig_version = "0.16.0",
     .dependencies = .{ .zite = .{ .path = "../zite" } },
-    .paths = .{ "build.zig", "build.zig.zon", "site.zig" },
+    .paths = .{ "build.zig", "build.zig.zon", "site.zig", "papers.zig" },
 }

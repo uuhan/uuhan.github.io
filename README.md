@@ -24,7 +24,7 @@ zig build          # generate the published site in _site/ without drafts
 zig build watch    # rebuild _site/ on changes without an HTTP server
 zig build check    # check links, assets and anchors in a fresh build
 zig build clean    # remove tracked build and preview outputs
-zig build test     # test routes, academic navigation, references and drafts
+zig build test     # test routes, navigation, citations, editions and drafts
 zig build install  # build the standalone generator at zig-out/bin/site
 ```
 
@@ -102,6 +102,60 @@ Use `$...$` or `$$...$$` for math. Only academic reading pages load the local
 [KaTeX 0.16.47](https://github.com/KaTeX/KaTeX/releases/tag/v0.16.47) distribution
 ([MIT](assets/katex/LICENSE), minified JS and CSS with WOFF2 fonts only).
 No CDN, Node.js or TeX installation is needed to build the blog.
+
+### Publishing and revising a paper
+
+A `kind: paper` without `version` still works as a single page. For a citable
+edition, use one **complete bundle per version**. For example, the two draft
+editions of [连续双射与同胚](http://127.0.0.1:8000/papers/compact-bijection/)
+are laid out as follows. The grouping directory has no `index.md`.
+
+```text
+studies/papers/homeomorphism/
+  v1/index.md
+  v2/index.md
+```
+
+```markdown
+---
+title: 紧空间上的连续双射何时是同胚？
+kind: paper
+slug: papers/compact-bijection
+version: 2
+date: 2026-12-15
+author: 写作示例
+draft: true
+---
+```
+
+- Start at `version: 1`. Use the same explicit `slug` for every edition.
+  Give each its own title, author and `date` (`YYYY-MM-DD`). The first edition
+  supplies the initial date; each later date is that edition's revision date.
+  Version numbers must be consecutive positive integers, without leading zeros.
+  A revision may share the previous date but cannot predate it.
+  Ordering uses the version number, not directory names or Git history.
+- To revise, copy the last bundle to a new sibling directory, set `draft: true`,
+  increment `version`, update `date` and edit **only the new copy**. Keep the
+  old sources and attachments under version control. For an existing single
+  page, move its whole bundle under `v1/` first, retaining its original slug.
+- Use relative paths for this edition's figures and attachments. An optional
+  `paper.pdf` next to `index.md` enables the PDF download. Otherwise use **打印**
+  to save a PDF in the browser. The build does not generate PDFs. Reserve
+  `cite.bib` for the generated BibTeX entry.
+- The catalog lists the paper once. `/papers/compact-bijection/` shows the
+  latest visible edition, with another copy of its assets for existing relative
+  links. Each edition has a fixed URL, e.g. `/papers/compact-bijection/v1/`.
+  **引用本文**, printouts and `v1/cite.bib` point to that specific edition,
+  not the moving latest page.
+- `zig build serve` includes draft editions for review; the sample dates are
+  illustrative. Remove `draft: true` only in a version ready for publication.
+  `zig build check` and `zig build serve -- --no-drafts` exclude draft pages,
+  downloads and attachments. A draft revision does not replace the public page.
+
+Edition URLs depend on retaining their source bundles, not a stored build
+history. Editing an old bundle changes that edition. Templates, CSS and
+`studies/references.bib` remain shared: for a different edition of a cited
+book, add a new key rather than repurposing a published one.
 
 ### Citing sources
 
