@@ -1,28 +1,29 @@
 # uuhan
 
-Recovered Hakyll source for the generated site.
+This blog is built with Zig 0.16.0 and Zite. Keep the Zite checkout next to
+this repository at `../zite`, as specified in `build.zig.zon`. The first
+build downloads MD4C and compiles it into the generator.
 
-The generated HTML was the only available source, so posts under `posts/`
-are best-effort Markdown conversions from the published pages. Static assets
-are copied verbatim.
+## Local build
 
-Useful commands:
+Run from the blog root:
 
-```bash
-cabal run site -- build
-cabal run site -- watch
+```sh
+zig build          # generate the website in _site/
+zig build test     # test the blog's routing rules
+zig build install  # build the standalone generator at zig-out/bin/site
 ```
 
-Deployment:
+`zig build` overwrites generated files but does not remove obsolete paths.
+For a clean build, start with an empty `_site/` directory. Generated files
+are not committed.
 
-The repository is configured for GitHub Pages deployment through GitHub
-Actions. Pushes to the default branch build the Hakyll site into `_site` and
-deploy that directory with the official Pages artifact flow. Generated files
-are not committed to the repository.
+## Content and templates
 
-In the GitHub repository settings, set:
+- `site.zig` defines the published URLs, pages, tag cloud, archive, and Atom feed.
+- `posts/` contains Markdown posts with front matter. Older posts were
+  recovered from published HTML and may have formatting differences.
+- `pages/` contains standalone pages; `templates/` provides their layouts.
+- `assets/` and `favicon.ico` are copied verbatim.
 
-- Settings -> Pages -> Build and deployment -> Source: `GitHub Actions`
-
-The recovered routing preserves the published post URLs, tag pages, archive,
-about page, and Atom feed.
+The GitHub Pages workflow has not yet been migrated to Zite.

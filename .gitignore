@@ -1,7 +1,4 @@
-_cache/
 _site/
-dist/
-dist-newstyle/
-.stack-work/
-*.hi
-*.o
+.zig-cache/
+zig-out/
+zig-pkg/
