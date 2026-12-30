@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 164" fill="none" role="img" aria-labelledby="caption">
+  <title id="caption">U₂、U₄、U₈ 的右端点都是 1，左端点依次为二分之一、四分之一和八分之一。浅色区域仍未被覆盖。</title>
+  <path fill="#f6e5cf" d="M56 12h60v113H56z"/>
+  <path stroke="#b9c5be" stroke-dasharray="3 4" d="M56 12v113m60-27v27m60-63v63m120-99v99M536 12v113"/>
+  <g stroke="#10655f" stroke-width="3" fill="#fffef9">
+    <path d="M296 26h240M176 62h360M116 98h420"/>
+    <circle cx="296" cy="26" r="5"/><circle cx="536" cy="26" r="5"/>
+    <circle cx="176" cy="62" r="5"/><circle cx="536" cy="62" r="5"/>
+    <circle cx="116" cy="98" r="5"/><circle cx="536" cy="98" r="5"/>
+  </g>
+  <path stroke="#425451" d="M52 125h489M56 121v8m60-8v8m60-8v8m120-8v8m240-8v8"/>
+  <g fill="#233b38" font-family="Georgia,serif" font-size="20" text-anchor="middle">
+    <text x="23" y="32">U₂</text><text x="23" y="68">U₄</text><text x="23" y="104">U₈</text>
+    <text x="56" y="151">0</text><text x="116" y="151">1/8</text><text x="176" y="151">1/4</text><text x="296" y="151">1/2</text><text x="536" y="151">1</text>
+  </g>
+</svg>

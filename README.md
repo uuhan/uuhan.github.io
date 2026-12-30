@@ -24,7 +24,7 @@ zig build          # generate the published site in _site/ without drafts
 zig build watch    # rebuild _site/ on changes without an HTTP server
 zig build check    # check links, assets and anchors in a fresh build
 zig build clean    # remove tracked build and preview outputs
-zig build test     # test the blog's routing rules
+zig build test     # test routes, academic navigation, references and drafts
 zig build install  # build the standalone generator at zig-out/bin/site
 ```
 
@@ -50,6 +50,58 @@ such as a custom domain's `CNAME` in the `deploy` callback in `site.zig`.
 After the first push, set **Settings → Pages → Build and deployment → Source**
 to **Deploy from a branch**, then select **gh-pages** and **/(root)**. The
 command does not change these settings or require Zite on the server.
+
+## Academic writing
+
+Run `zig build serve` and open [研习与文章](http://127.0.0.1:8000/studies/).
+The catalog, chapters and standalone works are separate from the blog and Atom
+feed. Examples:
+
+| Work | Front matter | Local preview |
+| --- | --- | --- |
+| Chapters | The same `series` on every chapter; omit `kind` | [点集拓扑研习笔记](http://127.0.0.1:8000/studies/topology/) |
+| Standalone note | `kind: note` (default without a series) | [收敛序列与极限](http://127.0.0.1:8000/notes/sequence/) (draft) |
+| Article | `kind: paper` with optional `author`, `date`, `abstract`, `keywords` | [连续双射与同胚](http://127.0.0.1:8000/papers/compact-bijection/) (draft) |
+
+Put each work or chapter in its own folder under `studies/` with an `index.md`
+and any associated files. A folder with `index.md` is a leaf; do not put an
+`index.md` in a parent that groups chapters. Number the source folders `01-…`,
+`02-…` for reading order and keep the site-relative `slug` stable. For example,
+`studies/notes/example/index.md` could contain:
+
+```markdown
+---
+title: 有限集是紧的
+slug: notes/finite-sets
+kind: note
+draft: true
+---
+
+::: proposition finite 有限集的紧致性
+任意拓扑空间中的有限子集都是紧的。
+:::
+
+::: proof
+对集合中每个点，从给定的开覆盖里选一个包含它的开集即可。
+:::
+
+@ref(finite) 不要求空间是 Hausdorff 的。
+```
+
+Use `::: definition`, `::: proposition`, `::: lemma` or `::: theorem` with a
+stable ID and optional title. `::: proof` is unnumbered. `@ref(id)` resolves
+within one series or one standalone work. Both labels and links are generated
+at build time; don't hard-code “定理 1.3”. Check the release with `zig build check`
+and `zig build serve -- --no-drafts` before deploying.
+
+`draft: true` excludes a page and its own bundle attachments from the release
+and catalog. Private files in `assets/` or a public bundle get copied even if
+never linked. Draft filtering does not hide files committed to the source repo.
+
+Use `$...$` or `$$...$$` for math. Only academic reading pages load the local
+[KaTeX 0.16.47](https://github.com/KaTeX/KaTeX/releases/tag/v0.16.47) distribution
+([MIT](assets/katex/LICENSE), minified JS and CSS with WOFF2 fonts only).
+No CDN, Node.js or TeX installation is needed to build the blog.
 
 ## Content and templates
 

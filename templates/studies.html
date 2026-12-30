@@ -1,0 +1,31 @@
+<main class="catalog">
+  <h1>$title$</h1>
+  $for(books)$
+  <section>
+    <div class="chapter">研习笔记</div>
+    <h2>$title$</h2>
+    <ol>$for(posts)$
+      <li><a href="$url$">$title$</a>$if(unpublished)$ <small>草稿</small>$endif$
+        $if(description)$<p>$description$</p>$endif$</li>
+    $endfor$</ol>
+  </section>
+  $endfor$
+  $if(notes)$
+  <section>
+    <h2>学术札记</h2>
+    <ul>$for(notes)$
+      <li><a href="$url$">$title$</a>$if(unpublished)$ <small>草稿</small>$endif$
+        $if(description)$<p>$description$</p>$endif$</li>
+    $endfor$</ul>
+  </section>
+  $endif$
+  $if(papers)$
+  <section>
+    <h2>正式文章</h2>
+    <ul>$for(papers)$
+      <li><a href="$url$">$title$</a>$if(unpublished)$ <small>草稿</small>$endif$
+        $if(abstract)$<p>$abstract$</p>$endif$</li>
+    $endfor$</ul>
+  </section>
+  $endif$
+</main>

@@ -59,6 +59,81 @@ pub fn build(site: *zite.Site) !void {
         // Keep published entry IDs stable for existing feed readers.
         .id_prefix = "../../../",
     });
+
+    try buildScholar(site, "studies");
+}
+
+fn buildScholar(site: *zite.Site, directory: []const u8) !void {
+    const arena = site.arena;
+    const options = site.markdown_options;
+    defer site.markdown_options = options;
+    site.markdown_options = .{ .math = true, .toc = true, .footnotes = true };
+    const works = try site.collection(directory, .{
+        .recursive = true,
+        .bundles = true,
+        .sort = .source,
+        .statements = .{ .definition = "定义", .proposition = "命题", .theorem = "定理", .lemma = "引理", .proof = "证明。" },
+    });
+
+    const layout = site.layout;
+    defer site.layout = layout;
+    site.layout = "templates/academic.html";
+    var notes: std.ArrayList(zite.Context) = .empty;
+    var papers: std.ArrayList(zite.Context) = .empty;
+    for (works.posts) |*post| {
+        const ctx = &post.context;
+        const doc: zite.Document = .{ .fields = ctx.fields, .body = ctx.body };
+        const meta = doc.metadata(struct { kind: ?enum { note, paper } = null, draft: bool = false }) catch |err| {
+            std.log.err("{s}: invalid academic metadata", .{ctx.source.?});
+            return err;
+        };
+        if (ctx.series.len != 0 and meta.kind != null) {
+            std.log.err("{s}: use either series for a chapter or kind for a standalone work", .{ctx.source.?});
+            return error.AmbiguousPublication;
+        }
+        const is_paper = meta.kind == .paper;
+        ctx.fields = try std.mem.concat(arena, zite.Field, &.{ &.{
+            .{ "category", if (ctx.series.len != 0) ctx.series else if (is_paper) "正式文章" else "学术札记" },
+            .{ "paper", if (is_paper) "yes" else "" },
+            .{ "unpublished", if (meta.draft) "yes" else "" },
+        }, ctx.fields });
+        if (ctx.series.len != 0) continue;
+        const list = if (is_paper) &papers else &notes;
+        try list.append(arena, ctx.*);
+        try site.render(post.path, "templates/study.html", ctx.*);
+    }
+
+    const books = try works.series(arena);
+    const contents = try arena.alloc(zite.Context, books.len);
+    for (books, contents) |book, *entry| {
+        entry.* = .{ .title = book.name, .posts = book.posts };
+        try renderChapters(site, book.posts);
+    }
+    try site.render("studies/index.html", "templates/studies.html", .{
+        .title = "研习与文章",
+        .lists = &.{
+            .{ .name = "books", .items = contents },
+            .{ .name = "notes", .items = notes.items },
+            .{ .name = "papers", .items = papers.items },
+        },
+    });
+}
+
+fn renderChapters(site: *zite.Site, chapters: []const zite.Post) !void {
+    for (chapters, 0..) |chapter, i| {
+        const previous: zite.Context = if (i == 0) .{} else chapters[i - 1].context;
+        const next: zite.Context = if (i + 1 == chapters.len) .{} else chapters[i + 1].context;
+        var ctx = chapter.context;
+        ctx.posts = chapters;
+        ctx.fields = try std.mem.concat(site.arena, zite.Field, &.{ &.{
+            .{ "chapter", try std.fmt.allocPrint(site.arena, "{d}", .{i + 1}) },
+            .{ "previous", previous.url },
+            .{ "previousTitle", previous.title },
+            .{ "next", next.url },
+            .{ "nextTitle", next.title },
+        }, ctx.fields });
+        try site.render(chapter.path, "templates/study.html", ctx);
+    }
 }
 
 fn postRoute(arena: std.mem.Allocator, stem: []const u8) ![]const u8 {
@@ -79,4 +154,55 @@ test "post routes preserve hyphens in the slug and allow undated filenames" {
     const a = pool.allocator();
     try std.testing.expectEqualStrings("2026/05/25/ball-wasm-lite.html", try postRoute(a, "2026-05-25-ball-wasm-lite"));
     try std.testing.expectEqualStrings("intro.html", try postRoute(a, "intro"));
+}
+
+test "study chapters use source order and stable links; drafts never leak into the reader or index" {
+    const testing = std.testing;
+    const io = testing.io;
+    var pool = std.heap.ArenaAllocator.init(testing.allocator);
+    defer pool.deinit();
+    const a = pool.allocator();
+    var tmp = testing.tmpDir(.{});
+    defer tmp.cleanup();
+    // Deliberately put the slugs in the opposite order to the chapter folders.
+    const files = .{
+        .{ "book/01/index.md", "---\ntitle: First\nseries: Topology\nslug: notes/z\n---\n## Covers\n\n::: lemma finite Cover\n$x < y$\n:::\n" },
+        .{ "book/02/index.md", "---\ntitle: Second\nseries: Topology\nslug: notes/a\n---\nSee @ref(finite)." },
+        .{ "book/03/index.md", "---\ntitle: Unpublished\nseries: Topology\nslug: notes/private\ndraft: true\n---\n[Sketch](sketch.svg)" },
+        .{ "book/03/sketch.svg", "<svg/>" },
+        .{ "book/notes/index.md", "---\ntitle: Observation\nkind: note\nslug: notes/item\n---\n::: lemma finite\nNote\n:::" },
+        .{ "book/papers/index.md", "---\ntitle: Article\nkind: paper\nslug: papers/item\nabstract: A & B\nkeywords: Topology\n---\n::: lemma finite\nArticle\n:::" },
+    };
+    inline for (files) |file| {
+        try tmp.dir.createDirPath(io, std.fs.path.dirname(file[0]).?);
+        try tmp.dir.writeFile(io, .{ .sub_path = file[0], .data = file[1] });
+    }
+    const directory = try tmp.dir.realPathFileAlloc(io, "book", a);
+    const root = try tmp.dir.realPathFileAlloc(io, ".", a);
+    for ([_]bool{ false, true }) |preview| {
+        var site: zite.Site = .{
+            .io = io,
+            .arena = a,
+            .output = try std.fs.path.join(a, &.{ root, if (preview) "preview" else "release" }),
+            .fields = &.{.{ "blogTitle", blog_title }},
+            .include_drafts = preview,
+        };
+        try buildScholar(&site, directory);
+        const first = try site.read(try std.fs.path.join(a, &.{ site.output, "notes/z/index.html" }));
+        try testing.expect(std.mem.find(u8, first, "<x-equation>x &lt; y</x-equation>") != null);
+        try testing.expect(std.mem.find(u8, first, "rel=\"next\" href=\"../../notes/a/index.html\"") != null);
+        try testing.expectEqual(preview, std.mem.find(u8, first, "Unpublished") != null);
+        try testing.expectEqual(preview, site.outputs.contains("notes/private/index.html"));
+        try testing.expectEqual(preview, site.outputs.contains("notes/private/sketch.svg"));
+        const second = try site.read(try std.fs.path.join(a, &.{ site.output, "notes/a/index.html" }));
+        try testing.expect(std.mem.find(u8, second, "href=\"../../notes/z/index.html#finite\">引理 1.1") != null);
+        const index = try site.read(try std.fs.path.join(a, &.{ site.output, "studies/index.html" }));
+        try testing.expectEqual(preview, std.mem.find(u8, index, "Unpublished") != null);
+        for ([_][]const u8{ "notes/item/index.html", "papers/item/index.html" }) |path| {
+            try testing.expect(std.mem.find(u8, index, path) != null);
+            const page = try site.read(try std.fs.path.join(a, &.{ site.output, path }));
+            try testing.expect(std.mem.find(u8, page, "<strong>引理 1</strong>") != null);
+            try testing.expectEqual(std.mem.startsWith(u8, path, "papers/"), std.mem.find(u8, page, "A &amp; B") != null);
+        }
+    }
 }

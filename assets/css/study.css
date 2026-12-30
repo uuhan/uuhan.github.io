@@ -1,0 +1,84 @@
+/* A separate reading layout; ordinary posts keep the original blog theme. */
+:root {
+    --ink: #212f2e;
+    --accent: #12625d;
+    --muted: #596865;
+    --rule: #cdd6cf;
+    --paper: #fffef9;
+    --sans: system-ui, sans-serif;
+}
+body {
+    max-width: 63rem;
+    margin: auto;
+    padding: 0 5vw 4rem;
+    color: var(--ink);
+    background: var(--paper);
+    font: 1.125rem/1.9 Georgia, 'Songti SC', 'Noto Serif CJK SC', serif;
+}
+a { color: var(--accent); text-underline-offset: .2em; text-decoration-thickness: 1px; }
+a:hover { color: #97491e; }
+:target { scroll-margin-top: 1.5rem; outline: 2px solid #cb844b; outline-offset: .25rem; }
+.masthead, .turn { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1em; font: .95rem/1.6 var(--sans); }
+.masthead { padding: 1.4rem 0; border-bottom: 2px solid var(--ink); }
+.masthead a { font: bold 1.25rem serif; text-decoration: none; color: var(--ink); }
+.masthead span { border-left: 1px solid var(--rule); padding-left: 1em; color: var(--muted); }
+.masthead .shelf { margin-left: auto; font: .92rem var(--sans); color: var(--accent); }
+.catalog { max-width: 41rem; margin: 3rem auto; }
+.catalog section { margin-top: 2rem; padding-top: 1.6rem; border-top: 1px solid var(--rule); }
+.catalog h2 { margin: 0; font-size: 1.4rem; }
+.catalog ol, .catalog ul { padding-left: 1.6rem; }
+.catalog li { margin-bottom: 1.2rem; }
+.catalog p { margin: .25em 0; font-size: 1rem; line-height: 1.7; color: var(--muted); }
+.byline, time, .keywords, small { color: var(--muted); font: .92rem/1.65 var(--sans); }
+.abstract { padding-top: 1em; border-top: 1px solid var(--rule); }
+.reader { margin-top: 3rem; display: grid; grid-template-columns: 14rem minmax(0, 41rem); gap: 6%; }
+aside { align-self: start; position: sticky; top: 2rem; font: .92rem/1.65 var(--sans); }
+aside h2, .chapter { font: 600 .82rem/1.6 var(--sans); letter-spacing: .12em; color: #914421; margin: 0 0 .8rem; }
+aside ol, aside ul { list-style: none; margin: 0; padding: 0; }
+aside li { margin-bottom: .6rem; }
+aside a { color: var(--muted); text-decoration: none; }
+aside a[aria-current] { font-weight: 650; color: var(--accent); }
+aside nav + nav { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+article header { margin-bottom: 2rem; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.35rem); line-height: 1.35; margin: 0; }
+.lead { color: var(--muted); margin: .9rem 0; }
+article h2 { font-size: 1.4rem; line-height: 1.5; margin: 2.25rem 0 .8rem; }
+p { margin: .8em 0; }
+img { display: block; width: 100%; max-width: 35rem; margin: 1.5rem auto; }
+.statement { background: #edf4ef; border-left: .2rem solid var(--accent); margin: 1.25em 0; padding: 1rem 1.3rem; }
+.statement > p:first-child { margin-top: 0; color: var(--accent); font-weight: bold; }
+.statement > p:first-child > strong:first-child { margin-right: .6em; }
+.proof > strong:first-child { float: inline-start; }
+.proof > p:last-child::after { content: " □"; }
+.statement > p:last-child { margin-bottom: 0; }
+x-equation:not([type]) { white-space: nowrap; }
+/* Keep punctuation after an inline formula on the same line. */
+x-equation:not([type])::after { content: "\2060"; }
+x-equation[type=display] { display: block; overflow-x: auto; }
+.katex { font-size: 1.06em; }
+.katex-display { margin: .35em 0; }
+.katex-display > .katex { width: max-content; margin: auto; }
+.footnotes { color: var(--muted); margin-top: 2.5rem; font-size: .9rem; }
+.footnotes ol { padding-left: 1.5em; }
+.turn { margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); }
+.turn a[rel=next] { margin-left: auto; }
+@media (max-width: 54rem) {
+    body { max-width: 41rem; font-size: 1.03rem; }
+    .masthead { padding: 1rem 0; }
+    .reader { display: flex; flex-direction: column-reverse; margin-top: 2rem; }
+    main, aside { width: 100%; }
+    aside { position: static; margin-top: 3rem; }
+    aside nav + nav { margin-top: 1.5rem; }
+    .statement { padding: .8rem 1rem; }
+}
+@media print {
+    body { padding: 0; max-width: none; color: black; background: white; font-size: 11pt; line-height: 1.8; }
+    .reader { display: block; margin-top: 1.5rem; }
+    aside, .turn, .shelf { display: none; }
+    .masthead { padding: 0 0 .5rem; }
+    a { color: inherit; text-decoration: none; }
+    :target { outline: none; }
+    .masthead, h1, h2, .statement { break-after: avoid; }
+    .statement, img, x-equation[type=display] { break-inside: avoid; }
+    x-equation[type=display] { overflow: visible; }
+}

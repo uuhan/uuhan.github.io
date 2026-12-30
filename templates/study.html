@@ -1,0 +1,33 @@
+<div class="reader">
+  <aside>
+    $if(series)$
+    <nav aria-label="章节"><h2>全册</h2>
+      <ol>$for(posts)$<li><a href="$url$">$title$</a>$if(unpublished)$ <small>草稿</small>$endif$</li>$endfor$</ol>
+    </nav>
+    $endif$
+    $if(toc)$<nav aria-label="本页目录"><h2>$if(series)$本章目录$else$目录$endif$</h2>$toc$</nav>$endif$
+  </aside>
+  <main>
+    <article>
+      <header>
+        <div class="chapter">$if(series)$第 $chapter$ 章$else$$category$$endif$$if(unpublished)$ · 草稿$endif$</div>
+        <h1>$title$</h1>
+        $if(author)$<span class="byline">$author$</span>$endif$
+        $if(date)$<time>$date$</time>$endif$
+        $if(paper)$
+        $if(abstract)$<p class="abstract"><strong>摘要</strong>　$abstract$</p>$endif$
+        $if(keywords)$<p class="keywords">关键词　$keywords$</p>$endif$
+        $else$
+        $if(description)$<p class="lead">$description$</p>$endif$
+        $endif$
+      </header>
+      $body$
+    </article>
+    $if(series)$
+    <nav class="turn" aria-label="翻页">
+      $if(previous)$<a rel="prev" href="$previous$">← 上一章　$previousTitle$</a>$endif$
+      $if(next)$<a rel="next" href="$next$">下一章　$nextTitle$ →</a>$endif$
+    </nav>
+    $endif$
+  </main>
+</div>
