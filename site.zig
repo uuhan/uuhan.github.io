@@ -6,7 +6,12 @@ const author = "MinHui, Xu";
 const email = "xuminhui_jia@126.com";
 
 pub fn main(init: std.process.Init) !void {
-    try zite.run(init, build);
+    try zite.runWithDeploy(init, build, deploy);
+}
+
+fn deploy(release: zite.Deploy) !void {
+    try release.site.write(".nojekyll", "");
+    try release.git(.{ .remote = "origin", .branch = "gh-pages" });
 }
 
 pub fn build(site: *zite.Site) !void {

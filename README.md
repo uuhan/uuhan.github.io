@@ -32,6 +32,25 @@ Zite tracks generated paths in `.zite/` and removes obsolete outputs after
 a successful build. Keep `.zite/` until after cleaning. Files from before
 this migration are not tracked until Zite writes them.
 
+## Deploy to GitHub Pages
+
+From the blog root, with Git configured for commits and push access to `origin`:
+
+```sh
+zig build check    # optional local validation, no push
+zig build deploy   # build locally and push the static site to origin/gh-pages
+```
+
+Only `deploy` pushes. It uses the current working files (including local edits),
+excludes drafts, adds `.nojekyll` and publishes a fresh snapshot, not `_site/`.
+It keeps the source branch and index intact, skips unchanged releases and never
+force-pushes. The entire `gh-pages` tree is generated; put any required files
+such as a custom domain's `CNAME` in the `deploy` callback in `site.zig`.
+
+After the first push, set **Settings → Pages → Build and deployment → Source**
+to **Deploy from a branch**, then select **gh-pages** and **/(root)**. The
+command does not change these settings or require Zite on the server.
+
 ## Content and templates
 
 - `site.zig` defines the published URLs, pages, tag cloud, archive, and Atom feed.
@@ -39,5 +58,3 @@ this migration are not tracked until Zite writes them.
   recovered from published HTML and may have formatting differences.
 - `pages/` contains standalone pages; `templates/` provides their layouts.
 - `assets/` and `favicon.ico` are copied verbatim.
-
-The GitHub Pages workflow has not yet been migrated to Zite.
