@@ -76,7 +76,7 @@ fn buildScholar(site: *zite.Site, directory: []const u8) !void {
         .bundles = true,
         .sort = .source,
         .bibliography = .{ .path = try std.fs.path.join(arena, &.{ directory, "references.bib" }), .heading = "参考文献" },
-        .statements = .{ .definition = "定义", .proposition = "命题", .theorem = "定理", .lemma = "引理", .proof = "证明。" },
+        .statements = .{ .definition = "定义", .proposition = "命题", .theorem = "定理", .lemma = "引理", .axiom = "公理", .corollary = "推论", .proof = "证明。" },
     });
 
     const layout = site.layout;

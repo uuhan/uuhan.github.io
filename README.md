@@ -88,8 +88,8 @@ draft: true
 @ref(finite) 不要求空间是 Hausdorff 的。
 ```
 
-Use `::: definition`, `::: proposition`, `::: lemma` or `::: theorem` with a
-stable ID and optional title. `::: proof` is unnumbered. `@ref(id)` resolves
+Use `::: definition`, `::: proposition`, `::: lemma`, `::: theorem`,
+`::: axiom` or `::: corollary` with a stable ID and optional title. `::: proof` is unnumbered. `@ref(id)` resolves
 within one series or one standalone work. Both labels and links are generated
 at build time; don't hard-code “定理 1.3”. Check the release with `zig build check`
 and `zig build serve -- --no-drafts` before deploying.
