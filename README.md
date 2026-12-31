@@ -142,6 +142,15 @@ draft: true
   `paper.pdf` next to `index.md` enables the PDF download. Otherwise use **打印**
   to save a PDF in the browser. The build does not generate PDFs. Reserve
   `cite.bib` for the generated BibTeX entry.
+- **Optional proofs from Conus**: in **导出论文**, choose **附带证明与蓝图**
+  and review the selected blocks in **文件与书目**. Direct export puts
+  `proofs.json` beside that edition's `index.md`. When unpacking a ZIP, keep
+  them together. For a new edition, export a new attachment or leave it out.
+  The JSON is public, including code comments. The reader uses the article's
+  `:::` IDs and shows only the selected blueprint connections, proofs, Lean
+  source and available check summaries. These are past checks, not a check of
+  the whole article. No attachment or special syntax is needed for ordinary
+  articles. The article remains readable without JavaScript.
 - The catalog lists the paper once. `/papers/compact-bijection/` shows the
   latest visible edition, with another copy of its assets for existing relative
   links. Each edition has a fixed URL, e.g. `/papers/compact-bijection/v1/`.

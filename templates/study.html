@@ -29,7 +29,8 @@
         $if(description)$<p class="lead">$description$</p>$endif$
         $endif$
       </header>
-      $body$$if(edition)$
+      $body$$if(edition)$$if(proofData)$
+      <template data-paper-proofs data-slug="$slug$" data-version="$version$">$proofData$</template>$endif$
       <footer class="cite-paper" id="paper:cite">
         <h2>引用本文</h2>
         <p>$author$．《$title$》．$edition$$if(unpublished)$（草稿）$endif$，<time datetime="$editionDate$">$editionDate$</time>．<br>

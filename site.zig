@@ -238,6 +238,9 @@ test "each paper edition owns its text, citations, PDF and assets; only the late
     var tmp = t.tmpDir(.{});
     defer tmp.cleanup();
     const header = "---\nkind: paper\nslug: papers/result\nauthor: A & B\n";
+    const proof_data =
+        \\{"slug":"papers/result","version":2,"nodes":[{"id":"same","dependsOn":[],"proof":"a & b </template><b> $x$"}]}
+    ;
     const proof = "\n---\n::: theorem same\nStatement\n:::\n\nSee @ref(same) and [data](data/a.txt).";
     const files = .{
         .{ "papers/references.bib", "" },
@@ -246,8 +249,10 @@ test "each paper edition owns its text, citations, PDF and assets; only the late
         .{ "papers/z/data/a.txt", "one" },
         .{ "papers/a/index.md", header ++ "title: Next\nversion: 2\ndate: 2025-02-02" ++ proof },
         .{ "papers/a/data/a.txt", "two" },
+        .{ "papers/a/proofs.json", proof_data },
         .{ "papers/b/index.md", header ++ "title: Future\nversion: 3\ndraft: true\ndate: 2026-03-03" ++ proof },
         .{ "papers/b/data/a.txt", "three" },
+        .{ "papers/b/proofs.json", "draft-only" },
         .{ "papers/b/paper.pdf", "%PDF-draft" },
         .{ "papers/b/.private", "never copy" },
         .{ "reader/reader.md", "---\ntitle: Cite the original\n---\nSee @cite(papers:result:v1)." },
@@ -284,9 +289,19 @@ test "each paper edition owns its text, citations, PDF and assets; only the late
         try t.expect(std.mem.find(u8, v2, "href=\"#same\">定理 1</a>") != null);
         try t.expectEqualStrings("one", try readOutput(&site, "papers/result/v1/data/a.txt"));
         try t.expectEqualStrings("two", try readOutput(&site, "papers/result/v2/data/a.txt"));
+        try t.expect(std.mem.find(u8, v1, "proofs.js") == null);
+        try t.expect(std.mem.find(u8, v1, "data-paper-proofs") == null);
+        try t.expect(std.mem.find(u8, v2, "proofs.js") != null);
+        try t.expect(std.mem.find(u8, v2, "data-paper-proofs data-slug=\"papers/result\" data-version=\"2\"") != null);
+        try t.expect(std.mem.find(u8, v2, "a &amp; b &lt;/template&gt;&lt;b&gt; $x$") != null);
+        try t.expect(std.mem.find(u8, v2, "draft-only") == null);
+        try t.expectEqual(preview, std.mem.find(u8, latest, "draft-only") != null);
+        try t.expectEqual(!preview, std.mem.find(u8, latest, "a &amp; b") != null);
+        try t.expectEqualStrings(proof_data, try readOutput(&site, "papers/result/v2/proofs.json"));
+        try t.expectEqualStrings(if (preview) "draft-only" else proof_data, try readOutput(&site, "papers/result/proofs.json"));
         try t.expectEqualStrings(if (preview) "three" else "two", try readOutput(&site, "papers/result/data/a.txt"));
         try t.expectEqualStrings("%PDF-v1", try readOutput(&site, "papers/result/v1/paper.pdf"));
-        for ([_][]const u8{ "index.html", "cite.bib", "data/a.txt", "paper.pdf" }) |name| {
+        for ([_][]const u8{ "index.html", "cite.bib", "data/a.txt", "paper.pdf", "proofs.json" }) |name| {
             try t.expectEqual(preview, site.outputs.contains(try std.mem.concat(a, u8, &.{ "papers/result/v3/", name })));
         }
         try t.expect(!site.outputs.contains("papers/result/v3/.private"));

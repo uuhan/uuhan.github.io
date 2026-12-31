@@ -89,6 +89,11 @@ fn renderEdition(site: *zite.Site, source_dir: String, origin: String, slug: Str
     try site.write(bib, try citation(a, slug, edition, permalink));
     const pdf = try std.mem.concat(a, u8, &.{ edition.directory, "paper.pdf" });
 
+    // Only a file copied from this edition can supply the optional reader.
+    // The template escapes the JSON as text, so file:// needs no fetch.
+    const proofs = try std.mem.concat(a, u8, &.{ edition.directory, "proofs.json" });
+    const proof_data = if (site.outputs.get(proofs)) |source| try site.read(source) else "";
+
     const links = try a.alloc(zite.Context, editions.len);
     for (editions, links) |item, *link| {
         link.* = .{
@@ -113,6 +118,7 @@ fn renderEdition(site: *zite.Site, source_dir: String, origin: String, slug: Str
         .{ "editionRoot", edition.url },
         .{ "permalink", permalink },
         .{ "hasPdf", if (site.outputs.contains(pdf)) "yes" else "" },
+        .{ "proofData", proof_data },
     }, ctx.fields });
     try site.render(post.path, "templates/study.html", ctx);
     return ctx;

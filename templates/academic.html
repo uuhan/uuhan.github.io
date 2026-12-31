@@ -9,7 +9,9 @@
   $if(category)$
   <link rel="stylesheet" href="/assets/katex/katex.min.css">
   <script defer src="/assets/katex/katex.min.js"></script>
-  <script defer src="/assets/js/study.js"></script>
+  <script defer src="/assets/js/study.js"></script>$if(edition)$$if(proofData)$
+  <link rel="stylesheet" href="/assets/css/proofs.css">
+  <script defer src="/assets/js/proofs.js"></script>$endif$$endif$
   $endif$
 </head>
 <body>

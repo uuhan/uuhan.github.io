@@ -1,0 +1,74 @@
+/* Only loaded for papers with a local proofs.json. Keep the article readable
+   without the interactive panel, including in the print layout. */
+.proof-panel, .proof-dialog, .proof-tools { font: .9rem/1.65 var(--sans); color: var(--ink); }
+.proof-panel {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: .8rem;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 5rem);
+    max-height: calc(100dvh - 5rem);
+    box-shadow: 0 .5rem 2rem #213e330b;
+}
+.proof-panel > header, .proof-tools { display: flex; align-items: center; gap: .8rem; }
+.proof-panel > header { padding: .8rem 1rem; border-bottom: 1px solid var(--rule); }
+.proof-panel select { flex: 1; min-width: 0; background: white; border: 1px solid var(--rule); border-radius: .35rem; padding: .4em; font: inherit; color: inherit; }
+.proof-panel button, .proof-tools button { cursor: pointer; color: var(--accent); background: none; padding: 0; border: 0; font: inherit; }
+.proof-tools { flex-wrap: wrap; padding-top: .65rem; border-top: 1px solid #b6cec2; }
+.proof-tools button:hover, .proof-close:hover { text-decoration: underline; }
+.statement.proof-current { background: #e2f1e8; border-color: #95622c; }
+.proof-content { overflow: auto; overflow-wrap: anywhere; position: relative; padding: 0 1.15rem 1rem; }
+.proof-graph {
+    margin: 0 -1.15rem;
+    padding: 1rem;
+    background: radial-gradient(#95a89c52 .8px, transparent 1px) 0 0 / 13px 13px #f0f5ef;
+    text-align: center;
+    border-bottom: 1px solid var(--rule);
+}
+.proof-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: .5rem; }
+.proof-row button, .proof-center { padding: .55em .7em; border-radius: .5rem; font-size: .86rem; }
+.proof-row button { border: 1px solid #b2c9bd; background: var(--paper); }
+.proof-row button:hover { border-color: var(--accent); background: #e2f1e8; }
+.proof-panel .proof-center { display: inline-block; text-decoration: none; background: var(--accent); color: white; font-weight: 600; }
+.proof-center span { display: block; font-size: .72rem; font-weight: 400; opacity: .9; }
+.proof-center:hover span { text-decoration: underline; }
+.proof-graph small { display: block; font-size: .76rem; }
+.proof-arrow { padding: .2rem 0; color: var(--accent); }
+.proof-arrow::before { content: "↓"; margin-right: .35em; }
+.proof-hint { margin-top: .75rem; }
+.proof-claim, .proof-text { font: 1rem/1.85 Georgia, 'Songti SC', 'Noto Serif CJK SC', serif; }
+.proof-claim { padding: .8rem 0; border-bottom: 1px solid var(--rule); }
+.proof-claim p { margin: 0; }
+.proof-claim p:first-child { color: var(--accent); font-weight: 600; margin-bottom: .35em; }
+.proof-panel h3 { margin: .85rem 0 .3rem; font-size: .9rem; }
+.proof-text { white-space: pre-wrap; }
+.proof-text .katex { white-space: normal; }
+.proof-text .katex-display { overflow-x: auto; }
+.proof-lean { margin-top: 1rem; padding: .65rem .85rem; border: 1px solid var(--rule); border-radius: .5rem; background: #f1f5ef; }
+.proof-lean summary { color: var(--accent); cursor: pointer; font-weight: 600; }
+.proof-lean pre { padding: .8rem; font: .82rem/1.65 ui-monospace, Menlo, monospace; white-space: pre-wrap; background: #15322e; color: #f4f8ef; border-radius: .4rem; }
+.proof-lean small { font-size: .78rem; }
+.proof-dialog { width: min(100%, 35rem); max-width: none; max-height: 95dvh; padding: 0; border: 0; border-radius: .9rem .9rem 0 0; margin: auto auto 0; }
+.proof-dialog::backdrop { background: #182c2870; }
+.proof-dialog .proof-panel { height: min(90dvh, 49rem); max-height: none; border: 0; padding-bottom: env(safe-area-inset-bottom); }
+.proof-dialog .proof-content { overscroll-behavior: contain; }
+.with-proofs article pre { overflow-x: auto; }
+@media screen and (min-width: 62.001rem) {
+    body.with-proofs { max-width: 74rem; }
+    .with-proofs .reader { grid-template-columns: minmax(0, 41rem) minmax(22rem, 1fr); gap: 5%; }
+    .with-proofs main { grid-area: 1 / 1; }
+    .with-proofs aside { grid-area: 1 / 2; max-height: calc(100vh - 4rem); overflow: auto; }
+    .proof-panel { margin-bottom: 1.5rem; }
+    .proof-close { display: none; }
+}
+@media screen and (max-width: 62rem) {
+    .with-proofs .reader { display: flex; flex-direction: column-reverse; }
+    .with-proofs aside { position: static; }
+    aside .proof-panel { display: none; }
+}
+@media print {
+    .proof-panel, .proof-tools, .proof-dialog, .proof-dialog::backdrop { display: none !important; }
+    .statement.proof-current { background: none; border-color: var(--accent); }
+}
